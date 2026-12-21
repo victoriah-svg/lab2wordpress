@@ -19,19 +19,18 @@ $description = "";
 $listItem = new ListItem();
 
 //Om deleteid skickats med i adressraden
-if(isset($_GET['deleteid'])){
+if (isset($_GET['deleteid'])) {
     //spara värdet i variabel
     $deleteid = intval($_GET['deleteid']);
 
     //kalla på metod deleteItem med id som skickats med
-    if($listItem->deleteItem($deleteid)){
+    if ($listItem->deleteItem($deleteid)) {
         //om det gick bra skriv ut meddelande
         echo "<p class='success'>Radering slutförd</p>";
-    }else{
+    } else {
         //annars skriv ut felmeddelande
         echo "<p class='error'>Det gick inte att radera.. testa igen</p>";
     }
-
 }
 
 
@@ -54,14 +53,36 @@ if (isset($_POST['name'])) {
         echo "<p class='error'>Du måste ange en beskrivning med max 140 tecken</p>";
     }
 
-    //om allt korrekt ifyllt
+    /*om allt korrekt ifyllt
     if (trim($name) !== '' && !trim($description) == '') {
         if ($listItem->addItem($name, $description, $priority)) {
             echo "<p class='success'>Tillagt i Bucketlist</p>";
         } else {
             echo "<p class='error'>Det gick inte att lägga till i Bucketlist. Försök igen</p>";
         }
+    } */
+
+    // Om allt är korrekt ifyllt
+    if (
+        trim($name) !== '' && strlen($name) <= 64 &&
+        trim($description) !== '' && strlen($description) <= 140
+    ) {
+
+        if ($listItem->addItem($name, $description, $priority)) {
+            // Om tillägget lyckades skickas användaren tillbaka till bucketlist.php
+            // Redirecten förhindrar att samma formulär skickas igen vid omladdning
+            header("Location: bucketlist.php?success=1");
+            exit;
+        } else {
+            // Om tillägget misslyckades visas ett felmeddelande
+            echo "<p class='error'>Det gick inte att lägga till i Bucketlist. Försök igen</p>";
+        }
     }
+}
+
+// Visa meddelande efter redirect
+if (isset($_GET['success'])) {
+    echo "<p class='success'>Tillagt i Bucketlist</p>";
 }
 
 ?>
@@ -135,7 +156,7 @@ if (isset($_POST['name'])) {
                     <td>
                         <a href="bucketlist.php?deleteid=<?= $item['id'] ?>">Ta bort</a>
                     </td>
-                    
+
                 </tr>
             <?php }
             ?>
