@@ -99,7 +99,7 @@ if (isset($_GET['success'])) {
     <div class="form-group">
         <label for="description">Beskrivning:</label>
         <textarea id="description" name="description"
-            placeholder="Beskriv vad du vill göra..." value="<?= $description ?>"></textarea>
+            placeholder="Beskriv vad du vill göra..."><?= htmlspecialchars($description) ?></textarea>
     </div>
 
     <div class="form-group">
